@@ -1,0 +1,50 @@
+CREATE TABLE IF NOT EXISTS company (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT UNIQUE NOT NULL,
+  domain TEXT UNIQUE NOT NULL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER,
+  name TEXT,
+  email TEXT UNIQUE,
+  password TEXT,
+  role TEXT CHECK(role IN ('HR', 'EMPLOYEE', 'MANAGER')),
+  manager_id INTEGER,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(company_id) REFERENCES company(id),
+  FOREIGN KEY(manager_id) REFERENCES users(id)
+);
+
+
+CREATE TABLE IF NOT EXISTS leave_request (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER,
+  user_id INTEGER,
+  leave_date TEXT,
+  status TEXT DEFAULT 'PENDING',
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(company_id) REFERENCES company(id),
+  FOREIGN KEY(user_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS document (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER,
+  filename TEXT,
+  uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(company_id) REFERENCES company(id)
+);
+
+CREATE TABLE IF NOT EXISTS timesheet (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id INTEGER,
+  user_id INTEGER,
+  work_date TEXT,
+  hours REAL,
+  created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+
